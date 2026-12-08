@@ -11,7 +11,7 @@ const app = express()
 
 app.use(requestLogger)
 app.use(express.json({ limit: '20kb' }))
-app.use(cors())
+app.use(cors({ exposedHeaders: ['X-Cache'] }))
 
 app.use('/api/v1/auth', authRoutes)
 app.use('/api/v1/hubs', hubRoutes)

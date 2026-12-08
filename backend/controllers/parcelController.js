@@ -2,6 +2,7 @@ const { randomInt } = require('node:crypto')
 const Customer = require('../models/Customer')
 const Hub = require('../models/Hub')
 const Parcel = require('../models/Parcel')
+const parcelEvents = require('../services/parcelNotifications')
 const asyncHandler = require('../utils/asyncHandler')
 const httpError = require('../utils/httpError')
 
@@ -37,6 +38,13 @@ const createParcel = asyncHandler(async (req, res) => {
     serviceType,
     charge,
     status: 'booked',
+  })
+
+  res.once('finish', () => {
+    parcelEvents.emit('parcelBooked', {
+      trackingId: parcel.trackingId,
+      customerId: customer._id.toString(),
+    })
   })
 
   return res.status(201).json({ success: true, parcel })

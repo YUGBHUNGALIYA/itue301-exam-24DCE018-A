@@ -50,6 +50,30 @@ Database validation errors return 400 with field messages, duplicate keys return
 Level 2: the API exposes resource-oriented routes using HTTP methods and meaningful status codes.
 It does not reach Level 3 because responses do not include hypermedia links describing available actions.
 
+### Task 5: caching and notifications
+
+`GET /api/v1/hubs` uses an in-process `node-cache` entry with a 60-second TTL.
+Responses include `X-Cache: MISS` when MongoDB is queried and the result is
+cached, or `X-Cache: HIT` when served from memory. Updating a hub invalidates
+that entry so the next list request reads fresh data. Parcel booking emits a
+`parcelBooked` event after the HTTP response finishes; the listener logs
+`[NOTIFY] done` after the request logger records the 201 response.
+
+Local timing sample for `GET /api/v1/hubs` (Node.js 26.5, loopback HTTP, local
+MongoDB; client-side elapsed time):
+
+| Request | Cache result | Measured time |
+| --- | --- | ---: |
+| First request after backend restart | MISS | 81.73 ms |
+| 30 repeated requests | HIT | 14.83 ms median |
+
+This is a single local sample, not a production performance guarantee. The
+in-memory cache is shared only within one Node.js process. Multiple server
+instances would have independent entries and invalidation, so a scaled-out
+deployment should use shared storage such as Redis and coordinated
+invalidation. The current cache covers only the public hub list, avoiding
+per-customer data being shared across requests.
+
 ### API routes
 
 | Method | Endpoint | Access |
@@ -94,6 +118,8 @@ deferred until the agent route is opened.
   request appearing only when that route is opened.
 - **Saved Parcel document:** open the `Parcel` collection in MongoDB Compass and
   capture a created parcel.
-- **Cache headers and notification logs:** these Task 5 screenshots require
-  `X-Cache: MISS` then `HIT`, and the backend request log before
-  `[NOTIFY] done`.
+- **Cache headers:** send `GET /api/v1/hubs` twice in Postman; capture
+  `X-Cache: MISS` then `X-Cache: HIT`. Update a hub as an agent and repeat the
+  list request to show invalidation.
+- **Notification ordering:** book a parcel in Postman and capture the backend
+  console showing the POST response log before `[NOTIFY] done`.
