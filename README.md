@@ -17,7 +17,42 @@ uses React, React Router, and `fetch`. Signed-in session data is held in memory.
 The frontend expects successful API responses to contain `token` and `customer`
 for login, `hubs` for `GET /api/v1/hubs`, `parcels` for
 `GET /api/v1/parcels/my`, and `parcel` for booking and cancellation responses.
-The backend will be aligned with this response shape in Task 3.
+
+## Backend
+
+1. Install MongoDB Community locally or create a MongoDB Atlas database.
+2. From the project root, copy `.env.example` to `.env` and set `MONGO_URI`,
+   `JWT_SECRET`, and `PORT`. Keep `.env` private; only `.env.example` is tracked.
+3. In a terminal, run:
+
+   ```powershell
+   cd backend
+   npm install
+   npm start
+   ```
+
+The backend also starts with `node server.js` from `backend`. It loads the root
+`.env`, connects to MongoDB, and listens on the configured port (5000 by default).
+Create a customer through `POST /api/v1/auth/register`; agent accounts are assigned
+the `agent` role directly in MongoDB, not through the registration API.
+
+### API maturity
+
+Level 2: the API exposes resource-oriented routes using HTTP methods and meaningful status codes.
+It does not reach Level 3 because responses do not include hypermedia links describing available actions.
+
+### API routes
+
+| Method | Endpoint | Access |
+| --- | --- | --- |
+| POST | `/api/v1/auth/register` | Public |
+| POST | `/api/v1/auth/login` | Public |
+| GET | `/api/v1/hubs` | Public |
+| PATCH | `/api/v1/hubs/:id` | Agent |
+| POST | `/api/v1/parcels` | Customer |
+| GET | `/api/v1/parcels/my` | Customer |
+| PATCH | `/api/v1/parcels/:id/cancel` | Owner |
+| PATCH | `/api/v1/parcels/:id/status` | Agent |
 
 ## Task 2: lazy-loading bundle measurement
 
