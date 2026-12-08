@@ -14,6 +14,7 @@ function ParcelCard({
   status,
   charge,
   onCancel,
+  isCancelling = false,
 }) {
   const statusColor = STATUS_COLORS[status] || 'grey'
 
@@ -57,9 +58,10 @@ function ParcelCard({
           <button
             className="cancel-button"
             type="button"
+            disabled={isCancelling}
             onClick={() => onCancel?.(trackingId)}
           >
-            Cancel parcel
+            {isCancelling ? 'Cancelling…' : 'Cancel parcel'}
           </button>
         </div>
       )}

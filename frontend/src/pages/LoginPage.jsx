@@ -1,23 +1,48 @@
 import { useState } from 'react'
 import { Navigate } from 'react-router-dom'
+import { apiRequest } from '../api/client.js'
 import { useAuth } from '../context/useAuth.js'
 
 function LoginPage() {
   const { token, login } = useAuth()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [error, setError] = useState('')
 
   if (token) {
     return <Navigate to="/book" replace />
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault()
-    login({
-      customer: { name: email.split('@')[0], email },
-      token: 'preview-session',
-      role: 'customer',
-    })
+    setIsSubmitting(true)
+    setError('')
+
+    try {
+      const { response, payload } = await apiRequest('/api/v1/auth/login', {
+        method: 'POST',
+        body: { email, password },
+      })
+
+      if (!response.ok || !payload.token || !payload.customer) {
+        throw new Error(payload.message || 'Unable to sign in. Please try again.')
+      }
+
+      login({
+        customer: payload.customer,
+        token: payload.token,
+        role: payload.customer.role || payload.role,
+      })
+    } catch (requestError) {
+      setError(
+        requestError instanceof Error && requestError.message !== 'Failed to fetch'
+          ? requestError.message
+          : 'Unable to reach the sign-in service. Please try again.',
+      )
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   return (
@@ -61,10 +86,11 @@ function LoginPage() {
           />
         </label>
 
-        <button className="primary-button full-width" type="submit">Sign in <span aria-hidden="true">→</span></button>
-        <p className="preview-note">
-          Preview sign-in for Task 1. Secure API authentication will be connected in Task 3.
-        </p>
+        {error && <p className="error-banner" role="alert">{error}</p>}
+        <button className="primary-button full-width" type="submit" disabled={isSubmitting}>
+          {isSubmitting ? 'Signing in…' : 'Sign in'} <span aria-hidden="true">→</span>
+        </button>
+        <p className="preview-note">Your sign-in session stays in memory for this browser tab.</p>
       </form>
     </section>
   )

@@ -518,6 +518,73 @@ a {
   margin: 0 auto;
 }
 
+.parcels-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 15px;
+}
+
+.filter-control select {
+  min-width: 172px;
+  height: 39px;
+  padding: 0 11px;
+  border: 1px solid #e1e6e8;
+  border-radius: 6px;
+  outline: none;
+  background: #fff;
+  color: #46535c;
+  font-size: 11px;
+}
+
+.filter-control select:focus {
+  border-color: #e99b7f;
+  box-shadow: 0 0 0 3px rgb(233 109 63 / 11%);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+.loading-state {
+  display: grid;
+  min-height: 180px;
+  place-items: center;
+  color: #68757d;
+  font-size: 13px;
+}
+
+.compact-empty {
+  min-height: 190px;
+}
+
+.error-banner,
+.success-banner {
+  margin: 0 0 16px;
+  padding: 12px 14px;
+  border-radius: 6px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.error-banner {
+  border: 1px solid #f1d0c8;
+  background: #fff7f5;
+  color: #a13e2d;
+}
+
+.success-banner {
+  border: 1px solid #d5e8dc;
+  background: #f4fbf6;
+  color: #34704d;
+}
+
 .empty-state {
   display: flex;
   min-height: 270px;
@@ -670,6 +737,12 @@ a {
 .cancel-button:hover {
   color: #8d321e;
   text-decoration: underline;
+}
+
+.cancel-button:disabled,
+.primary-button:disabled {
+  cursor: wait;
+  opacity: 0.65;
 }
 
 .agent-panel {
