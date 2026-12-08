@@ -14,13 +14,18 @@ const parcelSchema = new mongoose.Schema(
       required: true,
     },
     destinationCity: { type: String, required: true, trim: true },
-    weightKg: { type: Number, required: true },
+    weightKg: {
+      type: Number,
+      required: true,
+      min: [0.1, 'weightKg must be at least 0.1 kg'],
+      max: [30, 'weightKg cannot exceed 30 kg'],
+    },
     serviceType: {
       type: String,
       enum: ['standard', 'express'],
       default: 'standard',
     },
-    charge: { type: Number, required: true },
+    charge: { type: Number, required: true, min: 0 },
     status: {
       type: String,
       enum: [
@@ -35,5 +40,7 @@ const parcelSchema = new mongoose.Schema(
   },
   { timestamps: true },
 )
+
+parcelSchema.index({ customerId: 1, createdAt: -1 })
 
 module.exports = mongoose.model('Parcel', parcelSchema, 'Parcel')

@@ -28,13 +28,22 @@ for login, `hubs` for `GET /api/v1/hubs`, `parcels` for
    ```powershell
    cd backend
    npm install
+   npm run seed
    npm start
    ```
 
 The backend also starts with `node server.js` from `backend`. It loads the root
 `.env`, connects to MongoDB, and listens on the configured port (5000 by default).
 Create a customer through `POST /api/v1/auth/register`; agent accounts are assigned
-the `agent` role directly in MongoDB, not through the registration API.
+the `agent` role directly in MongoDB, not through the registration API. The seed
+command upserts Surat and Ahmedabad operational hubs plus a non-operational
+Vadodara hub.
+
+The Mongoose models use the `Customer`, `Hub`, and `Parcel` collection names.
+Parcel weight is limited to 0.1–30 kg, and hub pincodes must contain six digits.
+The Parcel model also indexes customer parcels by newest creation time.
+Database validation errors return 400 with field messages, duplicate keys return
+409, and invalid MongoDB IDs return 400 without exposing raw database errors.
 
 ### API maturity
 
@@ -73,10 +82,18 @@ deferred until the agent route is opened.
 - **My parcels with cards, status badges, and filter:** open `/my-parcels` after
   the backend and parcel records are available; capture the page with the filter
   and several cards visible.
+- **Postman booking (201):** send `POST http://localhost:5000/api/v1/parcels`
+  with a customer Bearer token and an operational hub ID; capture the request
+  and `201 Created` response.
+- **Postman validation error (400/409):** capture the JSON error response for
+  an invalid weight or a duplicate registration.
 - **AgentPanel build chunk:** run `npm run build` from `frontend`; capture the
   terminal output showing both `AgentPanel-*.js` and the main `index-*.js`.
 - **Slow 3G chunk request:** in browser DevTools, open Network, select Slow 3G,
   sign in as an agent, then navigate to `/agent`; capture the AgentPanel chunk
   request appearing only when that route is opened.
-- Postman, cache, notification-log, and MongoDB screenshots will be added to
-  this checklist as Tasks 3–5 are implemented.
+- **Saved Parcel document:** open the `Parcel` collection in MongoDB Compass and
+  capture a created parcel.
+- **Cache headers and notification logs:** these Task 5 screenshots require
+  `X-Cache: MISS` then `HIT`, and the backend request log before
+  `[NOTIFY] done`.
